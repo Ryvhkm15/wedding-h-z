@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setTimeout(openCurtain, 6000);
   const music = document.getElementById("bgMusic"); const musicBtn = document.getElementById("musicToggleBtn"); let musicOn = false;
   async function playMusic() { if (!music || musicOn) return; try { await music.play(); musicOn = true; if (musicBtn) musicBtn.textContent = "♫ Musik: On"; } catch (e) {} }
+  function pauseMusic() { if (!music) return; music.pause(); musicOn = false; if (musicBtn) musicBtn.textContent = "♫ Musik: Off"; }
   async function toggleMusic() { if (!music) return; try { if (musicOn) { music.pause(); musicOn = false; } else { await music.play(); musicOn = true; } if (musicBtn) musicBtn.textContent = musicOn ? "♫ Musik: On" : "♫ Musik: Off"; } catch (e) {} }
   if (musicBtn) musicBtn.addEventListener("click", toggleMusic);
   const envelopeBtn = document.getElementById("openInvitationBtn");
@@ -32,6 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (envelopeOpen) {
         playMusic();
         setTimeout(() => { const ayat = document.getElementById("ayat-pilihan"); if (ayat) ayat.scrollIntoView({ behavior: "smooth", block: "start" }); }, 900);
+      } else {
+        pauseMusic();
       }
     });
   }
