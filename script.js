@@ -71,4 +71,58 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("scroll", () => { clearTimeout(scrollCheckTimer); scrollCheckTimer = setTimeout(() => { const vh = window.innerHeight || document.documentElement.clientHeight; const newlyVisible = animatedTargets.filter((el) => { if (el.dataset.revealed === "1") return false; const rect = el.getBoundingClientRect(); return rect.top < vh * 0.86 && rect.bottom > 0; }); if (newlyVisible.length) { revealBatch(newlyVisible); newlyVisible.forEach((el) => smoothObserver.unobserve(el)); } }, 120); }, { passive: true });
   } else { revealBatch(animatedTargets); }
   window.addEventListener("scroll", () => { const hero = document.querySelector(".hero-envelope"); if (hero) { const y = window.scrollY; hero.style.backgroundPosition = `center ${y * 0.3}px`; } }, { passive: true });
+  // Efek mengetik - Ayat + Penutup
+  function makeTyper(el, speed) {
+    if (!el || el.dataset.typed) return;
+    const full = el.textContent.trim();
+    el.dataset.typed = "1";
+    let started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.textContent = full;
+        return;
+      }
+      el.textContent = "";
+      el.classList.add("is-typing");
+      let i = 0;
+      const typer = setInterval(() => {
+        i++;
+        el.textContent = full.slice(0, i);
+        if (i >= full.length) {
+          clearInterval(typer);
+          setTimeout(() => el.classList.remove("is-typing"), 900);
+        }
+      }, speed);
+    }
+    if ("IntersectionObserver" in window) {
+      const ob = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { start(); ob.disconnect(); }
+        });
+      }, { threshold: 0.35 });
+      ob.observe(el);
+    } else { start(); }
+  }
+  makeTyper(document.querySelector(".ayat-text"), 18);
+  const closingMsg = document.querySelector(".closing-message");
+  const closingUntil = document.querySelector(".closing-until-meet");
+  if (closingMsg && closingUntil) {
+    closingUntil.style.opacity = "0";
+    makeTyper(closingMsg, 22);
+    const delayUntil = closingMsg.textContent.trim().length * 22 + 900;
+    setTimeout(() => {
+      closingUntil.style.opacity = "1";
+      makeTyper(closingUntil, 45);
+    }, delayUntil);
+    if ("IntersectionObserver" in window) {
+      const ob2 = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { closingUntil.style.opacity = "1"; ob2.disconnect(); }
+        });
+      }, { threshold: 0.2 });
+      ob2.observe(closingUntil);
+    }
+  }
 });
